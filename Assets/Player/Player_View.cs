@@ -1,7 +1,4 @@
-using System;
 using TMPro;
-using Unity.Netcode;
-using Unity.Services.Qos.V2.Models;
 using UnityEngine;
 
 public class Player_View : MonoBehaviour
@@ -18,9 +15,9 @@ public class Player_View : MonoBehaviour
     private void OnEnable()
     {
         //Find the scoring UI
-        GameObject scoreObject1 = GameObject.Find("Score1");
+        GameObject scoreObject1 = GameObject.FindGameObjectWithTag("Score1");
         scoreText1 = scoreObject1.GetComponent<TextMeshProUGUI>();
-        GameObject scoreObject2 = GameObject.Find("Score2");
+        GameObject scoreObject2 = GameObject.FindGameObjectWithTag("Score2");
         scoreText2 = scoreObject2.GetComponent<TextMeshProUGUI>();
         //Find and subscribe to player model relevant event
         player_Model = GetComponent<Player_Model>();
