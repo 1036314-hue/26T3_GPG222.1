@@ -1,7 +1,12 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Networking.Transport.Relay;
 using Unity.Services.Core;
+using Unity.Services.Lobbies;
+using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
@@ -16,6 +21,8 @@ public class HostManager : MonoBehaviour
     private string gameScene = "GameScene";
     public string lobbyCode { get; private set; }
 
+    private string lobbyID;
+
     public static HostManager instance;
 
     private void Awake()
@@ -26,6 +33,7 @@ public class HostManager : MonoBehaviour
             return;
         }
         instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     private async void Start()
@@ -73,6 +81,30 @@ public class HostManager : MonoBehaviour
 
         NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
+        try
+        {
+            var createLobby = new CreateLobbyOptions();
+            createLobby.IsPrivate = false;
+            createLobby.Data = new Dictionary<string, DataObject>()
+            {
+                {
+                "LobbyCode", new DataObject(
+                visibility: DataObject.VisibilityOptions.Member,
+                value: lobbyCode
+                )
+                }
+
+            };
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync("Player", maxConnections, createLobby);
+            lobbyID = lobby.Id;
+            StartCoroutine(Heartbeat(10));
+        }
+        catch
+        {
+            Debug.LogError("Lobby Didn't Create");
+            throw;
+        }
+
         //Start Hosting From Network Manager
         NetworkManager.Singleton.StartHost();
 
@@ -80,7 +112,7 @@ public class HostManager : MonoBehaviour
         NetworkManager.Singleton.SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
     }
 
-    public async void Client(string lobbyCode)
+    public async Task Client(string lobbyCode)
     {
         Debug.Log(lobbyCode);
         JoinAllocation allocation;
@@ -133,10 +165,45 @@ public class HostManager : MonoBehaviour
 
         NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
+        try
+        {
+            var createLobby = new CreateLobbyOptions();
+            createLobby.IsPrivate = false;
+            createLobby.Data = new Dictionary<string, DataObject>()
+            {
+                {
+                "LobbyCode", new DataObject(
+                visibility: DataObject.VisibilityOptions.Member,
+                value: lobbyCode
+                )
+                }
+
+            };
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync("Player", maxConnections, createLobby);
+            lobbyID = lobby.Id;
+            StartCoroutine(Heartbeat(10));
+        }
+        catch
+        {
+            Debug.LogError("Lobby Didn't Create");
+            throw;
+        }
+
         //Start Hosting server From Network Manager
         NetworkManager.Singleton.StartServer();
 
         //Loading the Scene with the network manager (This is done serverside)
         NetworkManager.Singleton.SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
+    }
+
+
+    private IEnumerator Heartbeat (float waitTime)
+    {
+        var delay = new WaitForSeconds (waitTime);
+        while(true)
+        {
+            LobbyService.Instance.SendHeartbeatPingAsync(lobbyID);
+            yield return delay;
+        }
     }
 }
