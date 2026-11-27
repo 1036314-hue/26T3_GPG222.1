@@ -14,6 +14,8 @@ using UnityEngine.SceneManagement;
 
 public class JoiningManager : MonoBehaviour
 {
+    public string playerName;
+
     //Max Number of players for the lobby stored here for ease of changes
     private int maxConnections = 4;
 
@@ -59,6 +61,7 @@ public class JoiningManager : MonoBehaviour
     //Connect to the relay and create a server
     public async void Host()
     {
+        if(playerName == null)return;
         Allocation allocation;
 
         try
@@ -103,7 +106,7 @@ public class JoiningManager : MonoBehaviour
 
             };
             //Lobby actually created 
-            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync("Player", maxConnections, createLobby);
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(playerName, maxConnections, createLobby);
             //store the lobby id
             lobbyID = lobby.Id;
             //Start heartbeat so it stays available 
@@ -125,6 +128,7 @@ public class JoiningManager : MonoBehaviour
     //Join a server via code
     public async Task Client(string lobbyCode)
     {
+        if (playerName == null) return;
         Debug.Log(lobbyCode);
         JoinAllocation allocation;
 
@@ -151,6 +155,7 @@ public class JoiningManager : MonoBehaviour
     //Connect to the relay and create a server
     public async void Server()
     {
+        if (playerName == null) return;
         Allocation allocation;
 
         try
@@ -195,7 +200,7 @@ public class JoiningManager : MonoBehaviour
 
             };
             //Lobby actually created 
-            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync("Player", maxConnections, createLobby);
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(playerName, maxConnections, createLobby);
             //store the lobby id
             lobbyID = lobby.Id;
             //Start heartbeat so it stays available 

@@ -1,5 +1,6 @@
 using System;
 using Unity.Netcode;
+using UnityEditor.MemoryProfiler;
 using UnityEngine;
 
 
@@ -14,6 +15,7 @@ public class Player_Model : NetworkBehaviour
     public event Action <ulong, int> ScoreChange;
     public NetworkVariable<int> Score = new NetworkVariable<int>();
 
+
     //Calls when the object loads into the Network
     public override void OnNetworkSpawn()
     {
@@ -24,6 +26,7 @@ public class Player_Model : NetworkBehaviour
         Score.OnValueChanged += OnScore;
         //Invokes Event to update score on entry
         ScoreChange?.Invoke(OwnerClientId, Score.Value);
+
     }
 
     public override void OnNetworkDespawn()
@@ -80,4 +83,5 @@ public class Player_Model : NetworkBehaviour
         //Updates Score to be higher 
         Score.Value++;
     }
+
 }

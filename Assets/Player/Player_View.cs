@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using Unity.Netcode;
 using System.Collections;
+using System.Runtime.CompilerServices;
 
 public class Player_View : NetworkBehaviour
 {
@@ -16,13 +17,15 @@ public class Player_View : NetworkBehaviour
     [SerializeField]   
     private Player_Model player_Model;
 
+    private string playerName;
+
     //Calls when the object joins the network
     public override void OnNetworkSpawn()
     {
+        
         //These are attached to the player so should never be unable to connect onspawn
         player_Model = GetComponent<Player_Model>();
         player_Model.ScoreChange += ScoreUp;
-
         StartCoroutine(GrabUI());
     }
 

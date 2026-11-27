@@ -34,7 +34,7 @@ Transform:
   m_GameObject: {fileID: 6495627563113719706}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.6599474, y: -0.2, z: 2.3288984}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -141,7 +141,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 80
+  m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!114 &6061274500760144006
 MonoBehaviour:
@@ -199,6 +199,11 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _rb: {fileID: 6670370038556056288}
   _walkSpeed: 10
+  Score:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
 --- !u!114 &5938967483670961742
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -258,4 +263,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  scoreText: {fileID: 0}
+  scoreText1: {fileID: 0}
+  scoreText2: {fileID: 0}
+  player_Model: {fileID: 0}
