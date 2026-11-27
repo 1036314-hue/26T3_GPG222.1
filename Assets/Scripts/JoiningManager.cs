@@ -12,19 +12,22 @@ using Unity.Services.Relay.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class HostManager : MonoBehaviour
+public class JoiningManager : MonoBehaviour
 {
     //Max Number of players for the lobby stored here for ease of changes
     private int maxConnections = 4;
 
     //Name of GameScene stored here in case the name changes
     private string gameScene = "GameScene";
+
+    //Get private set to allow it to be public to access but not to change
     public string lobbyCode { get; private set; }
 
     private string lobbyID;
 
-    public static HostManager instance;
+    public static JoiningManager instance;
 
+    //On awake make singleton
     private void Awake()
     {
         if (instance != this && instance != null)
@@ -36,11 +39,13 @@ public class HostManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+
     private async void Start()
     {
         try
         {
             await UnityServices.InitializeAsync();
+            //Sign into unity services without requiring a login
             await Unity.Services.Authentication.AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
         catch
@@ -51,14 +56,14 @@ public class HostManager : MonoBehaviour
 
     }
 
-    //Connect to the relay
+    //Connect to the relay and create a server
     public async void Host()
     {
         Allocation allocation;
 
         try
         {
-            //Connect to the relay with the max number of players being 4
+            //Connect to the relay with the max numbers of connections being listed
             allocation = await RelayService.Instance.CreateAllocationAsync(maxConnections);
         }
         catch
@@ -69,6 +74,7 @@ public class HostManager : MonoBehaviour
 
         try
         {
+            //Generating a joinCode for the lobby
             lobbyCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
         }
         catch
@@ -78,11 +84,12 @@ public class HostManager : MonoBehaviour
         }
 
         var relayServerData = AllocationUtils.ToRelayServerData(allocation, "dtls");
-
+        //Get the unity transport component of the relay server
         NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
         try
         {
+            //create the lobby and store the lobbycode in a dictionary for use in the lobby checker script
             var createLobby = new CreateLobbyOptions();
             createLobby.IsPrivate = false;
             createLobby.Data = new Dictionary<string, DataObject>()
@@ -95,8 +102,11 @@ public class HostManager : MonoBehaviour
                 }
 
             };
+            //Lobby actually created 
             Lobby lobby = await LobbyService.Instance.CreateLobbyAsync("Player", maxConnections, createLobby);
+            //store the lobby id
             lobbyID = lobby.Id;
+            //Start heartbeat so it stays available 
             StartCoroutine(Heartbeat(10));
         }
         catch
@@ -112,6 +122,7 @@ public class HostManager : MonoBehaviour
         NetworkManager.Singleton.SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
     }
 
+    //Join a server via code
     public async Task Client(string lobbyCode)
     {
         Debug.Log(lobbyCode);
@@ -119,6 +130,7 @@ public class HostManager : MonoBehaviour
 
         try
         {
+            //Use the lobby code to find the allocation 
             allocation = await RelayService.Instance.JoinAllocationAsync(lobbyCode);
         }
         catch
@@ -128,7 +140,7 @@ public class HostManager : MonoBehaviour
         }
 
         var relayServerData = AllocationUtils.ToRelayServerData(allocation, "dtls");
-
+        //Get the unity transport component of the relay server
         NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
 
@@ -136,13 +148,14 @@ public class HostManager : MonoBehaviour
         NetworkManager.Singleton.StartClient();
     }
 
+    //Connect to the relay and create a server
     public async void Server()
     {
         Allocation allocation;
 
         try
         {
-            //Connect to the relay with the max number of players being 4
+            //Connect to the relay with the max numbers of connections being listed
             allocation = await RelayService.Instance.CreateAllocationAsync(maxConnections);
         }
         catch
@@ -153,6 +166,7 @@ public class HostManager : MonoBehaviour
 
         try
         {
+            //Generating a joinCode for the lobby
             lobbyCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
         }
         catch
@@ -162,11 +176,12 @@ public class HostManager : MonoBehaviour
         }
 
         var relayServerData = AllocationUtils.ToRelayServerData(allocation, "dtls");
-
+        //Get the unity transport component of the relay server
         NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
         try
         {
+            //create the lobby and store the lobbycode in a dictionary for use in the lobby checker script
             var createLobby = new CreateLobbyOptions();
             createLobby.IsPrivate = false;
             createLobby.Data = new Dictionary<string, DataObject>()
@@ -179,8 +194,11 @@ public class HostManager : MonoBehaviour
                 }
 
             };
+            //Lobby actually created 
             Lobby lobby = await LobbyService.Instance.CreateLobbyAsync("Player", maxConnections, createLobby);
+            //store the lobby id
             lobbyID = lobby.Id;
+            //Start heartbeat so it stays available 
             StartCoroutine(Heartbeat(10));
         }
         catch
@@ -196,7 +214,7 @@ public class HostManager : MonoBehaviour
         NetworkManager.Singleton.SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
     }
 
-
+    //Required to send signal to the relay so the server will show up on the lobby menu
     private IEnumerator Heartbeat (float waitTime)
     {
         var delay = new WaitForSeconds (waitTime);

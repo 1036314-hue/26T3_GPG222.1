@@ -7,12 +7,15 @@ using System.Threading.Tasks;
 
 public class LobbyChecker : MonoBehaviour
 {
+    //Lobby prebab
     [SerializeField]
     private LobbyUI lobbyObject;
 
+    //Lobby Menu
     [SerializeField]
     private Transform lobbyMenu;
 
+    //Bool to toggle the refresh
     private bool isRefreshing;
     private bool isJoining;
 
@@ -28,6 +31,7 @@ public class LobbyChecker : MonoBehaviour
             return;
         }
         
+        //Bool to stop in from looping while it's currently going
         isRefreshing = true;
 
         try
@@ -57,7 +61,7 @@ public class LobbyChecker : MonoBehaviour
             foreach(Lobby lobby in lobbies.Results)
             {
                 var lobbyInstance = Instantiate(lobbyObject, lobbyMenu);
-                lobbyInstance.Initialise(this, lobby);
+                lobbyInstance.SetupUI(this, lobby);
             }
         }
         catch
@@ -70,8 +74,10 @@ public class LobbyChecker : MonoBehaviour
         isRefreshing = false;
     }
 
+    //Join called through the UI script 
     public async Task Join(Lobby lobby)
     {
+        //Prevent from attempting to join multiple servers at once
         if (isJoining)
         {
             return;
@@ -81,10 +87,12 @@ public class LobbyChecker : MonoBehaviour
 
         try
         {
+            //find the lobby id and set to a variable
             var joinLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id);
+            //Set the lobbyCode to be equal to the lobby code based on the dictionary set up
             string lobbyCode = joinLobby.Data["LobbyCode"].Value;
-
-            await HostManager.instance.Client(lobbyCode);
+            //Join the server 
+            await JoiningManager.instance.Client(lobbyCode);
         }
         catch
         {

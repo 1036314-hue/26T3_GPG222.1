@@ -11,7 +11,7 @@ public class LobbyIDGrabber : NetworkBehaviour
     [SerializeField]
     private GameObject lobbyIDTextbox;
 
-
+    //When the object spawns in the network find the lobby ID and update the UI if you're the server
     public override void OnNetworkSpawn()
     {
         lobbyIDTextbox = GameObject.FindGameObjectWithTag("LobbyID");
@@ -19,7 +19,7 @@ public class LobbyIDGrabber : NetworkBehaviour
 
         if(IsServer)
         {
-            lobbyIDText.text = "Lobby ID " + HostManager.instance.lobbyCode;
+            lobbyIDText.text = "Lobby ID " + JoiningManager.instance.lobbyCode;
         }
     }
     
