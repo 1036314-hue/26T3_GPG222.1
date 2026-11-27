@@ -1,8 +1,13 @@
 using TMPro;
 using UnityEngine;
+using Unity.Netcode;
+using System.Collections;
 
-public class Player_View : MonoBehaviour
+public class Player_View : NetworkBehaviour
 {
+    private GameObject scoreObject1;
+    private GameObject scoreObject2;
+
     [SerializeField]
     private TextMeshProUGUI scoreText1;
     [SerializeField]
@@ -11,17 +16,14 @@ public class Player_View : MonoBehaviour
     [SerializeField]   
     private Player_Model player_Model;
 
-    //Calls when the object activates
-    private void OnEnable()
+    //Calls when the object joins the network
+    public override void OnNetworkSpawn()
     {
-        //Find the scoring UI
-        GameObject scoreObject1 = GameObject.FindGameObjectWithTag("Score1");
-        scoreText1 = scoreObject1.GetComponent<TextMeshProUGUI>();
-        GameObject scoreObject2 = GameObject.FindGameObjectWithTag("Score2");
-        scoreText2 = scoreObject2.GetComponent<TextMeshProUGUI>();
-        //Find and subscribe to player model relevant event
+        //These are attached to the player so should never be unable to connect onspawn
         player_Model = GetComponent<Player_Model>();
         player_Model.ScoreChange += ScoreUp;
+
+        StartCoroutine(GrabUI());
     }
 
    
@@ -42,5 +44,22 @@ public class Player_View : MonoBehaviour
             Debug.Log("Player 2 score");
             scoreText2.text = "Player 2 Score: " + score.ToString();
         }
+    }
+
+    private IEnumerator GrabUI()
+    {
+        while (scoreObject1 == null || scoreObject2 == null)
+        {
+            //Find the scoring UI
+            scoreObject1 = GameObject.FindGameObjectWithTag("Score1");
+            scoreObject2 = GameObject.FindGameObjectWithTag("Score2");
+
+            yield return null;
+        }
+        
+        scoreText1 = scoreObject1.GetComponent<TextMeshProUGUI>();
+        scoreText2 = scoreObject2.GetComponent<TextMeshProUGUI>();
+        
+        
     }
 }
