@@ -125,28 +125,38 @@ public class JoiningManager : MonoBehaviour
         NetworkManager.Singleton.SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
     }
 
+    public async void StartClient(string lobbyCode)
+    {
+        await Client(lobbyCode);
+    }
+
     //Join a server via code
     public async Task Client(string lobbyCode)
     {
         if (playerName == null) return;
         Debug.Log(lobbyCode);
+
         JoinAllocation allocation;
 
         try
         {
-            //Use the lobby code to find the allocation 
+            //Use the lobby code to find the allocation
             allocation = await RelayService.Instance.JoinAllocationAsync(lobbyCode);
+            
         }
         catch
         {
             Debug.LogError("Join Request Failed");
             throw;
         }
-
+       
+        
+        
         var relayServerData = AllocationUtils.ToRelayServerData(allocation, "dtls");
         //Get the unity transport component of the relay server
         NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(relayServerData);
 
+        
 
         //Start Client from Network Manager
         NetworkManager.Singleton.StartClient();

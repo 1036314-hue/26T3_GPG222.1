@@ -93,6 +93,7 @@ public class LobbyChecker : MonoBehaviour
             var joinLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id);
             //Set the lobbyCode to be equal to the lobby code based on the dictionary set up
             string lobbyCode = joinLobby.Data["LobbyCode"].Value;
+            
 
             JoiningManager.instance.SetLobbyID(joinLobby.Id);
             //Join the server 

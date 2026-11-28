@@ -32,7 +32,18 @@ public class DisconnectManager : NetworkBehaviour
         }
     }
 
-    
+    //Subbing to event in the case that player unexpectedly disconnects
+    private void OnEnable()
+    {
+            NetworkManager.Singleton.OnClientDisconnectCallback += ClientDisconnect;
+    }
+
+    private void OnDisable()
+    {
+           NetworkManager.Singleton.OnClientDisconnectCallback -= ClientDisconnect;
+    }
+
+
 
     public async void Leave()
     {
@@ -69,9 +80,24 @@ public class DisconnectManager : NetworkBehaviour
         }
     }
 
+    private void ClientDisconnect(ulong clientId)
+    {
+        if(clientId == NetworkManager.Singleton.LocalClientId)
+        {
+            Disconnect();
+        }
+    }
+
     //Base disconnection used for pretty much any time we disconnect
     public void Disconnect()
     {
+        Ball[] balls = FindObjectsByType<Ball>(FindObjectsSortMode.None);
+
+        foreach (Ball ball in balls)
+        {
+            ball.StopAudio();
+        }
+
         NetworkManager.Singleton.Shutdown();
         SceneManager.LoadScene("MenuScene");
     }

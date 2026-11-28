@@ -4,6 +4,8 @@ using UnityEngine.Experimental.GlobalIllumination;
 
 public class Ball : NetworkBehaviour
 {
+    private bool networkOn;
+
     private Light _light;
 
     private Renderer _objectColour;
@@ -19,6 +21,7 @@ public class Ball : NetworkBehaviour
         );
     public override void OnNetworkSpawn()
     {
+        networkOn = true;
         _light = GetComponent<Light>();
         _objectColour = GetComponent<Renderer>();
         _audioSource = GetComponent<AudioSource>();
@@ -35,8 +38,16 @@ public class Ball : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        if(networkOn)
+        {
+            AudioSource.PlayClipAtPoint(_audioClip, transform.position);
+        }
 
+        
+    }
 
-        AudioSource.PlayClipAtPoint(_audioClip, transform.position);
+    public void StopAudio()
+    {
+        networkOn = false;
     }
 }

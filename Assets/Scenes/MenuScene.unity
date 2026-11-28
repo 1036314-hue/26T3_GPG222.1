@@ -1121,8 +1121,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 682714884}
-        m_TargetAssemblyTypeName: HostManager, Assembly-CSharp
-        m_MethodName: Client
+        m_TargetAssemblyTypeName: JoiningManager, Assembly-CSharp
+        m_MethodName: StartClient
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
