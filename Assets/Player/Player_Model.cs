@@ -13,6 +13,8 @@ public class Player_Model : NetworkBehaviour
     [SerializeField] 
     private TextMeshPro playerNameUI;
 
+    public string playerName;
+
     //Only changeable if is owner
     NetworkVariable<FixedString64Bytes> networkPlayerName = new NetworkVariable<FixedString64Bytes>(
     default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -32,7 +34,8 @@ public class Player_Model : NetworkBehaviour
     {
         if (IsLocalPlayer)
         {
-            networkPlayerName.Value = JoiningManager.instance.playerName;
+            playerName = JoiningManager.instance.playerName;
+            networkPlayerName.Value = playerName;
         }
 
         base.OnNetworkSpawn();

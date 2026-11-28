@@ -42,7 +42,7 @@ public class BallSpawner : NetworkBehaviour
         int playerCount = NetworkManager.Singleton.ConnectedClientsList.Count;
         Debug.Log(playerCount);
         //Checks Playercount and ball list amount 
-        if (playerCount == 2 && ballList.Count <= 4)
+        if (playerCount >= 2 && ballList.Count <= 4)
         {
             Debug.Log("We are in the if statement");
             //Spawn in random location

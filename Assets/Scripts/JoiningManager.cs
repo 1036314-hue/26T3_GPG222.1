@@ -82,7 +82,7 @@ public class JoiningManager : MonoBehaviour
         }
         catch
         {
-            Debug.LogError("Join code failed");
+            Debug.LogError("Lobby code failed");
             throw;
         }
 

@@ -15,8 +15,8 @@ public class Ball : NetworkBehaviour
     private AudioSource _audioSource;
 
     NetworkVariable<Color> networkColour = new NetworkVariable<Color>(
-        default, 
-        NetworkVariableReadPermission.Everyone, 
+        default,
+        NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
         );
     public override void OnNetworkSpawn()
@@ -34,20 +34,27 @@ public class Ball : NetworkBehaviour
 
         _objectColour.material.color = networkColour.Value;
         _light.color = networkColour.Value;
+        TestRpc();
     }
 
     public override void OnNetworkDespawn()
     {
-        if(networkOn)
+        if (networkOn)
         {
             AudioSource.PlayClipAtPoint(_audioClip, transform.position);
         }
 
-        
+
     }
 
     public void StopAudio()
     {
         networkOn = false;
+    }
+
+    [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Reliable)]
+    private void TestRpc()
+    {
+        Debug.Log("BallSpawnedRPC Trigger");
     }
 }
