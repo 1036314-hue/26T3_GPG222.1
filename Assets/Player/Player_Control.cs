@@ -30,6 +30,8 @@ public class Player_Control : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         base.OnNetworkDespawn();
+        if (_action == null) return;
+        
         _action.Player.Disable();
         _action.Player.Move.canceled -= PlayerMovement;
         _action.Player.Move.performed -= PlayerMovement;

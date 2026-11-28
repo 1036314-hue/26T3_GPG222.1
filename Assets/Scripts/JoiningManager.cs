@@ -25,7 +25,7 @@ public class JoiningManager : MonoBehaviour
     //Get private set to allow it to be public to access but not to change
     public string lobbyCode { get; private set; }
 
-    private string lobbyID;
+    public string lobbyID { get; private set; }
 
     public static JoiningManager instance;
 
@@ -228,5 +228,10 @@ public class JoiningManager : MonoBehaviour
             LobbyService.Instance.SendHeartbeatPingAsync(lobbyID);
             yield return delay;
         }
+    }
+
+    public void SetLobbyID(string id)
+    {
+        lobbyID = id;
     }
 }

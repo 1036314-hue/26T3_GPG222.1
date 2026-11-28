@@ -19,11 +19,13 @@ public class LobbyChecker : MonoBehaviour
     private bool isRefreshing;
     private bool isJoining;
 
+    //Runs once so do need to open and close to refresh lobby menu, could put as coroutine if I wanted to fix this
     private void OnEnable()
     {
         Refresh();
     }
 
+    
     public async void Refresh()
     {
         if (isRefreshing)
@@ -91,6 +93,8 @@ public class LobbyChecker : MonoBehaviour
             var joinLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobby.Id);
             //Set the lobbyCode to be equal to the lobby code based on the dictionary set up
             string lobbyCode = joinLobby.Data["LobbyCode"].Value;
+
+            JoiningManager.instance.SetLobbyID(joinLobby.Id);
             //Join the server 
             await JoiningManager.instance.Client(lobbyCode);
         }
