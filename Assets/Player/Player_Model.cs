@@ -8,6 +8,8 @@ using Unity.Collections;
 
 public class Player_Model : NetworkBehaviour
 {
+    AudioClip ballSound;
+
     [SerializeField] 
     private TextMeshPro playerNameUI;
 
@@ -77,7 +79,7 @@ public class Player_Model : NetworkBehaviour
             NetworkObject networkBall = collision.transform.GetComponent<NetworkObject>();
             //Removes ball from list so we can spawn another 
             if (BallSpawner.instance.ballList.Contains(collision.gameObject))
-            {
+            {        
                 BallSpawner.instance.ballList.Remove(collision.gameObject);
             }
             //Despawns and destroys ball
@@ -102,4 +104,5 @@ public class Player_Model : NetworkBehaviour
         Score.Value++;
     }
 
+    
 }

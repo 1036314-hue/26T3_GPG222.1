@@ -8,6 +8,10 @@ public class Ball : NetworkBehaviour
 
     private Renderer _objectColour;
 
+    private AudioClip _audioClip;
+
+    private AudioSource _audioSource;
+
     NetworkVariable<Color> networkColour = new NetworkVariable<Color>(
         default, 
         NetworkVariableReadPermission.Everyone, 
@@ -17,6 +21,8 @@ public class Ball : NetworkBehaviour
     {
         _light = GetComponent<Light>();
         _objectColour = GetComponent<Renderer>();
+        _audioSource = GetComponent<AudioSource>();
+        _audioClip = _audioSource.clip;
 
         if (IsServer)
         {
@@ -25,5 +31,12 @@ public class Ball : NetworkBehaviour
 
         _objectColour.material.color = networkColour.Value;
         _light.color = networkColour.Value;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+
+
+        AudioSource.PlayClipAtPoint(_audioClip, transform.position);
     }
 }
