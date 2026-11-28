@@ -48,10 +48,10 @@ public class PlayerSpawn : NetworkBehaviour
         GameObject playerCharacter = Instantiate(playerPrefab, spawnPoints[Random.Range(0, (spawnPoints.Count - 1))]);
         //Grab network component
         NetworkObject networkPlayer = playerCharacter.GetComponent<NetworkObject>();
-        //Setting ownership of player to the player
-        networkPlayer.ChangeOwnership(connectionID);
         //Connects it as a player object
         networkPlayer.SpawnAsPlayerObject(connectionID, destroyWithScene: true);
+        //Setting ownership of player to the player
+        networkPlayer.ChangeOwnership(connectionID);
 
         SetCameraRPC(connectionID);
     }

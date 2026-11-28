@@ -2,10 +2,19 @@ using System;
 using Unity.Netcode;
 using UnityEditor.MemoryProfiler;
 using UnityEngine;
+using TMPro;
+using Unity.Collections;    
 
 
 public class Player_Model : NetworkBehaviour
 {
+    [SerializeField] 
+    private TextMeshPro playerNameUI;
+
+    //Only changeable if is owner
+    NetworkVariable<FixedString64Bytes> networkPlayerName = new NetworkVariable<FixedString64Bytes>(
+    default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
     private Player_View _view;
     [SerializeField]
     private Rigidbody _rb;
@@ -19,13 +28,22 @@ public class Player_Model : NetworkBehaviour
     //Calls when the object loads into the Network
     public override void OnNetworkSpawn()
     {
-        base.OnNetworkSpawn();  
-        //Gets the Player View Script for Cross Script Reference
-        _view = GetComponent<Player_View>();
-        //Assigns to the event
-        Score.OnValueChanged += OnScore;
-        //Invokes Event to update score on entry
-        ScoreChange?.Invoke(OwnerClientId, Score.Value);
+        if (IsLocalPlayer)
+        {
+            networkPlayerName.Value = JoiningManager.instance.playerName;
+        }
+
+        base.OnNetworkSpawn();
+            //Gets the Player View Script for Cross Script Reference
+            _view = GetComponent<Player_View>();
+            //Assigns to the event
+            Score.OnValueChanged += OnScore;
+            //Invokes Event to update score on entry
+            ScoreChange?.Invoke(OwnerClientId, Score.Value);
+
+        playerNameUI.text = networkPlayerName.Value.ToString();
+
+        
 
     }
 
