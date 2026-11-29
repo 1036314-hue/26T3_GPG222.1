@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 
 //Entirely to update the UI with the lobbies 

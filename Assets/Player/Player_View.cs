@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using Unity.Netcode;
 using System.Collections;
-using System.Runtime.CompilerServices;
+
 
 public class Player_View : NetworkBehaviour
 {

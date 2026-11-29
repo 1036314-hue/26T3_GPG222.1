@@ -1,6 +1,6 @@
 using UnityEngine;
 using Unity.Netcode;
-using UnityEngine.Experimental.GlobalIllumination;
+
 
 public class Ball : NetworkBehaviour
 {
